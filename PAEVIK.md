@@ -99,20 +99,20 @@ Django sobib õppeprojekti jaoks, sest sellel on valmis URL-ide suunamine, malli
 ### Panusetabel
 | etapp | driver | navigator | muudatuste ülevaataja | tehtud kontroll | järeldus |
 |---|---|---|---|---|---|
-| 1: base kataloog (3 vahendit) | A | B | B | KINNITA | KINNITA |
-| 2: asukohad, koguarv, tühi loend | B | A | A | KINNITA | KINNITA |
+| 1: base kataloog (3 vahendit) | A | B | B | python manage.py check ilma vigadeta; /resources/, / ja /admin/ töötavad | Kolm vahendit kuvatakse, kood sobib ühendamiseks |
+| 2: asukohad, koguarv, tühi loend | B | A | A | check ilma vigadeta; /resources/ näitab nelja vahendit ja "Vahendeid kokku: 4" | Kuvatakse nimi, kategooria ja asukoht; tühja loendi käsitlus töötab |
 
 
 ### Uurimiskatse – tühi loend
 - Ennustus: leht näitab "Vahendeid kokku: 0" ja teksti "Vahendeid pole."
 - Muudatus: vaates ajutiselt resources = []
-- Tulemus: KINNITA
+- Tulemus: leht näitas "Vahendeid kokku: 0" ja "Vahendeid pole."
 - Selgitus: tsükkel {% for %} ei leia ühtegi elementi, seetõttu täidetakse {% empty %} haru. Mall on sama, muutus ainult vaate andmed.
-- Taastatud: [ ] KINNITA
+- Taastatud: [x] Neli vahendit tagasi, "Vahendeid kokku: 4".
 
 
 ### Network
-- Headers kaader tõendab: päring oli GET /resources/, vastus 200 OK ja Content-Type text/html; charset=utf-8. KINNITA, et nägid sama.
+- Headers kaader tõendab: päring oli GET /resources/, vastus 200 OK ja Content-Type text/html; charset=utf-8.
 - Response kaader tõendab: vahendite nimed on juba HTML-i <li> elementides ja mallimärke pole, seega HTML valmistati serveris (SSR), mitte brauseris.
 
 

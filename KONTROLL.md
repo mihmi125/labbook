@@ -16,3 +16,19 @@
 - [x] Projekt on GitHubis; üksinda töötades enda, paaris töötades ühises repositooriumis.
 - [x] Paaristöö korral mõlemad liikmed kloonisid/käivitasid projekti oma masinas.
 - [x] Paaristöö korral PAEVIK.md-s on rollivahetused ja iga liikme panus.
+
+## Juhend 2 – SSR kataloog
+
+- [X] config/, core/ ja catalog/ on alles; mõlemad rakendused on registreeritud.
+- [X] GET /resources/ tagastab 200 ning kuvab nelja vahendit.
+- [X] Vahendite nimi, kategooria ja asukoht kuvatakse mallis.
+- [X] „Vahendeid kokku: 4" kuvatakse mallifiltri abil.
+- [X] Tühja loendi korral kuvatakse 0 ja „Vahendeid pole."
+- [X] Network Headers näitab GET, 200 ja text/html vastust.
+- [X] Network Response sisaldab valmis HTML-i; Django mallimärke ei ole.
+- [X] .env töötab uues terminalis ja on Gitist välistatud.
+- [X] Kõik katses tehtud ajutised muudatused on taastatud.
+- [X] PAEVIK.md sisaldab selgitusi ja tõendusmaterjali ning Git commit on tehtud.
+- [X] Kahe etapi rollivahetus ja kummagi panus on PAEVIK.md-s kirjas.
+- [X] Mõlema etapi kood on üle vaadatud ning GitHubi main-harus olemas.
+- [X] Mõlemad meeskonnaliikmed suudavad iseseisvalt näidata SSR-i Network-paneelis.
