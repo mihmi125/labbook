@@ -87,3 +87,38 @@ B: Django loob MySQL-iga ühenduse mysqlclient-draiveri, settings.py (DATABASES)
 - Miks kasutab rakendus eraldi MySQL-i kasutajat?
     Vähima õiguse põhimõtte pärast: labbook_user pääseb ainult andmebaasi labbook ja root-konto jääb rakendusest eemale. Kui parool lekib, saab ründaja ligi ainult sellele ühele andmebaasile, mitte kogu serverile.
 
+
+
+## Juhend 2 – SSR kataloog
+
+
+### Ülesanne 1: miks Django
+Django sobib õppeprojekti jaoks, sest sellel on valmis URL-ide suunamine, mallisüsteem, ORM ja arendusserver, nii et saame keskenduda rakenduse loogikale, mitte raamistiku kokkupanemisele. Projekti ja rakenduste struktuur on selge ning sobib kahele inimesele paralleelseks tööks. Sama projekt toetab nii serveripoolset renderdamist kui ka hilisemat API-d ja MySQL-i ühendust.
+
+
+### Panusetabel
+| etapp | driver | navigator | muudatuste ülevaataja | tehtud kontroll | järeldus |
+|---|---|---|---|---|---|
+| 1: base kataloog (3 vahendit) | A | B | B | python manage.py check ilma vigadeta; /resources/, / ja /admin/ töötavad | Kolm vahendit kuvatakse, kood sobib ühendamiseks |
+| 2: asukohad, koguarv, tühi loend | B | A | A | check ilma vigadeta; /resources/ näitab nelja vahendit ja "Vahendeid kokku: 4" | Kuvatakse nimi, kategooria ja asukoht; tühja loendi käsitlus töötab |
+
+
+### Uurimiskatse – tühi loend
+- Ennustus: leht näitab "Vahendeid kokku: 0" ja teksti "Vahendeid pole."
+- Muudatus: vaates ajutiselt resources = []
+- Tulemus: leht näitas "Vahendeid kokku: 0" ja "Vahendeid pole."
+- Selgitus: tsükkel {% for %} ei leia ühtegi elementi, seetõttu täidetakse {% empty %} haru. Mall on sama, muutus ainult vaate andmed.
+- Taastatud: [x] Neli vahendit tagasi, "Vahendeid kokku: 4".
+
+
+### Network
+- Headers kaader tõendab: päring oli GET /resources/, vastus 200 OK ja Content-Type text/html; charset=utf-8.
+- Response kaader tõendab: vahendite nimed on juba HTML-i <li> elementides ja mallimärke pole, seega HTML valmistati serveris (SSR), mitte brauseris.
+
+
+### Vastused küsimustele
+1. Päringu teekond /resources/ kuni HTML-vastuseni: brauser saadab GET /resources/. config/urls.py include("catalog.urls") suunab selle catalog/urls.py-sse, mis valib vaate resource_list. Vaade koostab Pythoni loendi ja kutsub render(), mis laeb malli catalog/resources.html ja täidab selle loendiga. Valmis HTML tagastatakse vastusena (200, text/html) ja brauser kuvab selle.
+2. Network Headers näitab, et päring ja vastus olid õiged (GET, 200, text/html). Response näitab, et vastuse sisu on valmis HTML, kus andmed on juba sees. Koos tõendavad nad SSR-i.
+3. Django mallisüntaks ({% for %}, {{ resource.name }}) on juhised serverile. Renderdatud HTML-is on need asendatud tavaliste elementidega, nt <li>FortiGate 60E (Võrguseade), Ruum 421</li>. Brauser mallimärke ei näe.
+4. Vahendite muudatused ei salvestu MySQL-i, sest andmed on vaates Pythoni loendis. Mudeleid ja migratsioone pole veel tehtud. Loendi muutmine koodis muudab ainult selle koodi, mitte andmebaasi. Järgmistes etappides ühendame kataloogi päris mudelitega.
+5. core ja /admin/ peavad alles jääma, sest Juhend 1 avaleht / ja haldusliides /admin/ on juba töötavad osad. Uus catalog ei tohi neid lõhkuda, ja projekti URL-id kogutakse config/urls.py-s kokku.

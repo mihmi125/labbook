@@ -3,9 +3,12 @@
 <head><meta charset="utf-8"><title>LabBook – vahendid</title></head>
 <body>
   <h1>LabBook: saadaval olevad vahendid</h1>
+  <p>Vahendeid kokku: {{ resources|length }}</p>
   <ul>
     {% for resource in resources %}
-      <li>{{ resource.name }} ({{ resource.category }})</li>
+      <li>{{ resource.name }} ({{ resource.category }}), {{ resource.location }}</li>
+    {% empty %}
+      <li>Vahendeid pole.</li>
     {% endfor %}
   </ul>
 </body>
