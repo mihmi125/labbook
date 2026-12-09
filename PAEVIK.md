@@ -122,3 +122,54 @@ Django sobib õppeprojekti jaoks, sest sellel on valmis URL-ide suunamine, malli
 3. Django mallisüntaks ({% for %}, {{ resource.name }}) on juhised serverile. Renderdatud HTML-is on need asendatud tavaliste elementidega, nt <li>FortiGate 60E (Võrguseade), Ruum 421</li>. Brauser mallimärke ei näe.
 4. Vahendite muudatused ei salvestu MySQL-i, sest andmed on vaates Pythoni loendis. Mudeleid ja migratsioone pole veel tehtud. Loendi muutmine koodis muudab ainult selle koodi, mitte andmebaasi. Järgmistes etappides ühendame kataloogi päris mudelitega.
 5. core ja /admin/ peavad alles jääma, sest Juhend 1 avaleht / ja haldusliides /admin/ on juba töötavad osad. Uus catalog ei tohi neid lõhkuda, ja projekti URL-id kogutakse config/urls.py-s kokku.
+
+
+## Juhend 3 – REST API ja CSR
+
+### HTTP katsete tabel
+| meetod | URL | staatus | Content-Type | järeldus |
+|---|---|---|---|---|
+| GET | /api/demo/resources/ | 200 OK | application/json | JSON massiiv nelja vahendiga (id, name, category, location) |
+| POST | /api/demo/echo/ (tekst "Tere, API!") | 200 OK | application/json | Vastus {"received": "Tere, API!"}, midagi ei salvestata |
+| POST | /api/demo/echo/ (tühi message) | 400 Bad Request | application/json | Veateade {"message": ["Sisesta mittetühi tekst."]} |
+| GET | /api/demo/unknown/ | 404 Not Found | text/html; charset=utf-8 | Django vigaleht, sisu sõltub DEBUG seadistusest |
+
+### SSR/CSR võrdlus
+| võrdlus | SSR: /resources/ | CSR: /resources/csr/ |
+|---|---|---|
+| Dokumendi HTTP-vastus | HTML sisaldab vahendite nimesid | HTML sisaldab tühja loendit |
+| Lisapäring JSON-i jaoks | pole vaja | GET /api/demo/resources/ |
+| Kes tekitab <li>-elemendid? | Django malli renderdamine | brauseri JavaScript (csr.js) |
+| Kus on tegelikud andmed esmalt? | serveri dokumendivastuses | API JSON-vastuses |
+
+Networkis näitas SSR-leht ühte dokumendipäringut (GET /resources/, 200, text/html), mille Response sisaldas vahendite nimesid juba <li> elementides. CSR-leht tegi kolm päringut: HTML-dokument /resources/csr/, JavaScript fail /static/catalog/js/csr.js ja fetch/XHR GET /api/demo/resources/ (200, application/json), mille Initiator oli csr.js. View Page Source näitas CSR-i lehel tühja <ul id="resources"></ul>, sest vahendite nimed puuduvad esialgses HTML-is ja lisatakse alles brauseris pärast JSON-i saamist.
+
+### Uurimiskatsed
+
+#### Katse – vigane API aadress
+- Ennustus: API päring annab 404 ja CSR-leht näitab veateadet, aga SSR-leht töötab edasi.
+- Muudatus: csr.js-s ajutiselt fetch("/api/demo/unknown/").
+- Tulemus: Networkis oli API päring 404, CSR-leht näitas teadet "Vahendite laadimine ebaõnnestus: HTTP 404", loend oli tühi. SSR-leht /resources/ näitas edasi nelja vahendit.
+- Selgitus: fetch ei viska 404 korral ise viga, seepärast kontrollib kood response.ok ja viskab ise vea. See püüab catch ja kuvab #error elemendis. SSR-leht ei kasuta API-t, seega vigane aadress seda ei mõjuta.
+- Taastatud: [x] Õige URL tagasi, mõlemad lehed näitavad nelja vahendit.
+
+#### Katse – ühise andmestiku muutus
+- Ennustus: muutus catalog/demo_data.py failis jõuab nii SSR- kui ka CSR-lehele.
+- Muudatus: ühe vahendi nime ajutine muutmine demo_data.py-s.
+- Tulemus: pärast värskendamist oli uus nimi nähtav mõlemal lehel, /resources/ ja /resources/csr/.
+- Selgitus: SSR vaade ja API impordivad andmed samast failist, seega ei hoia kumbki oma koopiat ja nad ei lähe lahku.
+- Taastatud: [x] Algne nimi tagasi.
+
+### Paaristöö rollid
+| etapp | driver | navigator | ülevaataja | järeldus |
+|---|---|---|---|---|
+| 1: ühised andmed, DRF ja API | A | B | B | Ühine DEMO_RESOURCES, API GET ja POST echo töötavad, curl-testid andsid oodatud staatused |
+| 2: CSR-leht, Network-kontroll ja veakäsitlus | B | A | A | CSR-leht kuvab sama nelja vahendit, laadimis-, tühja loendi ja veateade töötavad |
+
+### Küsimus: miks teeb CSR-leht kolm põhipäringut?
+CSR-leht teeb kolm päringut: esmalt HTML-i kesta (dokument), siis csr.js faili ja seejärel küsib JavaScript fetch()-iga API-st JSON-i. Vahendite andmed ei ole HTML-is kaasas, seepärast tuleb need eraldi tuua. SSR-i korral renderdab server malli koos andmetega ja saadab valmis HTML-i, nii et eraldi JSON-päringut ega JavaScripti ei ole andmete kuvamiseks vaja.
+
+### Probleemid ja lahendused
+- Mõlemat etappi tehti samal ajal eri harudes, mistõttu tekkisid konfliktid failides nagu config/urls.py ja settings.py. Lahendus: A-i haru ühendati esimesena main-i, B uuendas oma haru käsuga git merge origin/main, lahendas konfliktid nii, et mõlema poole read jäid alles, ja alles siis ühendati B-i haru.
+- Võimalik viga "Invalid block tag: 'static'": csr.html-i esimesele reale tuleb panna {% load static %}.
+- Võimalik viga: /static/catalog/js/csr.js annab 404. Lahendus: runserver taaskäivitada pärast uue static/ kausta loomist.
